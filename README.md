@@ -1,10 +1,9 @@
-# maker-checker-loop
+# A maker and checker loop for autonomous tasks
 
-A minimal, dependency-free demo of **loop engineering**: instead of a human
-deciding what an agent runs next and eyeballing its output, the *system*
-does both. A scheduler fires the loop, a **maker** agent edits a workspace, a
-separate **checker** agent grades the result against independent signals, and
-durable state on disk carries progress between runs.
+A scheduler starts a **maker** agent that edits a workspace and a
+separate **checker** that evaluates each change. State saved to disk
+carries the results into the next turn. This demo runs without external
+dependencies.
 
 The demo plants three defects in a toy codebase (a stale version string, a
 missing test file, and an arithmetic bug) and lets the loop drive itself to a
@@ -49,17 +48,7 @@ outlives any single session.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    S[Scheduler<br/>fires on a schedule] --> L[LoopRunner]
-    L -->|1. review| C[Checker agent<br/>independent signals]
-    C -->|findings = next instructions| M[Maker agent<br/>fix budget per turn]
-    M -->|2. edits| W[(workspace/<br/>toy codebase)]
-    C -.reads.-> W
-    L -->|3. record turn| ST[(state/loop_state.json<br/>state/loop_log.md)]
-    ST -.read first, write last.-> L
-    L -->|no findings OR budget spent| X[Exit]
-```
+![A maker and checker loop for autonomous tasks · Architecture and data flow](docs/architecture.svg)
 
 ## Run it
 
